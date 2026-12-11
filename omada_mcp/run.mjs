@@ -31,6 +31,13 @@ if (token.length < 16) {
   process.exit(1);
 }
 
+function fromTailscale(req) {
+  // Tailscale peers use 100.64.0.0/10; the tailnet itself is the auth.
+  const a = (req.socket.remoteAddress ?? '').replace(/^::ffff:/, '');
+  const m = /^100\.(\d+)\./.exec(a);
+  return !!m && +m[1] >= 64 && +m[1] <= 127;
+}
+
 function authorized(req) {
   const m = /^Bearer (.+)$/.exec(req.headers.authorization ?? '');
   if (!m) return false;
@@ -45,7 +52,8 @@ const child = spawn(process.execPath, ['/app/dist/index.js'], {
 
 const server = createServer((req, res) => {
   const isHealth = req.method === 'GET' && req.url === '/healthz';
-  if (!isHealth && !authorized(req)) {
+  if (!isHealth && !authorized(req) && !fromTailscale(req)) {
+    console.log(`401 for ${req.method} ${req.url} from ${req.socket.remoteAddress}`);
     res.writeHead(401, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ error: 'unauthorized' }));
     return;

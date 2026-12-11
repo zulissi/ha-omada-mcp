@@ -1,0 +1,28 @@
+name: "Omada MCP"
+description: "TP-Link Omada MCP server (realtydev/omada-mcp v0.16.0), HTTP transport"
+version: "0.16.0"
+slug: "omada_mcp"
+url: "https://github.com/realtydev/omada-mcp"
+arch:
+  - aarch64
+  - amd64
+startup: services
+boot: auto
+ports:
+  3000/tcp: 18300
+ports_description:
+  3000/tcp: "MCP Streamable HTTP (/mcp) and health check (/healthz). Bearer-token authenticated; LAN/Tailscale only, never port-forward."
+options:
+  strict_ssl: true
+  tool_profile: "read-only"
+schema:
+  omada_base_url: str
+  omada_client_id: str
+  omada_client_secret: password
+  omada_id: str
+  omada_site_id: "str?"
+  omada_web_username: "str?"
+  omada_web_password: "password?"
+  strict_ssl: bool
+  tool_profile: "list(read-only|full)"
+  mcp_token: password

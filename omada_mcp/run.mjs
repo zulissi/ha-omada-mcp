@@ -74,7 +74,7 @@ const server = createServer((req, res) => {
   });
   req.pipe(up);
 });
-server.listen(3000, '0.0.0.0');
+server.listen(18300, '0.0.0.0');
 
 for (const sig of ['SIGTERM', 'SIGINT']) {
   process.on(sig, () => child.kill(sig));

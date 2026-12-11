@@ -1,0 +1,38 @@
+name: Track upstream omada-mcp releases
+
+on:
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bump to latest upstream release, once its image exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api repos/realtydev/omada-mcp/releases/latest --jq .tag_name)
+          version=${tag#v}
+          current=$(sed -n 's/^version: "\(.*\)"/\1/p' omada_mcp/config.yaml)
+          echo "current=$current upstream=$version"
+          if [ "$version" = "$current" ]; then
+            echo "Already current."
+            exit 0
+          fi
+          # Never offer Home Assistant an update it cannot build.
+          docker manifest inspect "ghcr.io/realtydev/omada-mcp:$version" > /dev/null
+          sed -i "s|^FROM ghcr.io/realtydev/omada-mcp:.*|FROM ghcr.io/realtydev/omada-mcp:$version|" omada_mcp/Dockerfile
+          sed -i "s|^version: .*|version: \"$version\"|" omada_mcp/config.yaml
+          sed -i "s|omada-mcp v[0-9][^)]*|omada-mcp v$version|" omada_mcp/config.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update omada-mcp to v$version"
+          git push

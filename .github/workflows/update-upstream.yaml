@@ -21,7 +21,7 @@ jobs:
           set -euo pipefail
           tag=$(gh api repos/realtydev/omada-mcp/releases/latest --jq .tag_name)
           version=${tag#v}
-          current=$(sed -n 's/^version: "\(.*\)"/\1/p' omada_mcp/config.yaml)
+          current=$(sed -n 's|^FROM ghcr.io/realtydev/omada-mcp:||p' omada_mcp/Dockerfile)
           echo "current=$current upstream=$version"
           if [ "$version" = "$current" ]; then
             echo "Already current."

@@ -1,4 +1,4 @@
-FROM ghcr.io/realtydev/omada-mcp:0.16.0
+FROM ghcr.io/realtydev/omada-mcp:1.0.1
 
 # Upstream image ends as USER node; Supervisor writes /data/options.json
 # for the app, and local apps conventionally run as root.

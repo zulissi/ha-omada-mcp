@@ -1,6 +1,6 @@
 name: "Omada MCP"
-description: "TP-Link Omada MCP server (realtydev/omada-mcp v1.3.0), HTTP transport"
-version: "1.3.0"
+description: "TP-Link Omada MCP server (realtydev/omada-mcp v1.4.1), HTTP transport"
+version: "1.4.1"
 slug: "omada_mcp"
 url: "https://github.com/realtydev/omada-mcp"
 arch:
